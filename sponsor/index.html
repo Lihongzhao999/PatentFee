@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>支持作者 · 专利费用批量查询（CNIPA）</title>
+<style>
+  :root {
+    --bg: #f6f8fa; --card: #fff; --text: #24292f; --muted: #57606a;
+    --border: #d0d7de; --accent: #0969da; --green: #1f883d; --red: #cf222e;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text);
+    font: 15px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif; }
+  .wrap { max-width: 780px; margin: 0 auto; padding: 28px 18px 60px; }
+  h1 { font-size: 22px; margin: 0 0 6px; }
+  .sub { color: var(--muted); font-size: 13px; margin-bottom: 20px; }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+    padding: 18px 20px; margin-bottom: 16px; }
+  h2 { font-size: 16px; margin: 0 0 12px; }
+  .qr-row { display: flex; gap: 20px; flex-wrap: wrap; align-items: flex-start; }
+  .qr-box { text-align: center; }
+  .qr-box img { width: 168px; height: 168px; border: 1px solid var(--border); border-radius: 8px; }
+  .qr-box .cap { font-size: 12px; color: var(--muted); margin-top: 6px; }
+  .methods { flex: 1; min-width: 220px; font-size: 13px; }
+  .methods p { margin: 0 0 8px; }
+  .methods code { background: #f0f2f5; padding: 1px 5px; border-radius: 4px; }
+  .btn { display: inline-block; padding: 8px 14px; border-radius: 8px; text-decoration: none;
+    font-weight: 600; font-size: 13px; border: 1px solid var(--border); background: #f6f8fa; color: var(--text); }
+  .btn.primary { background: var(--green); border-color: var(--green); color: #fff; }
+  .btn:hover { opacity: .9; }
+
+  /* 范围 tab */
+  .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+  .tab { border: 1px solid var(--border); background: #fff; color: var(--text);
+    padding: 6px 14px; border-radius: 999px; cursor: pointer; font-size: 13px; }
+  .tab:hover { border-color: var(--accent); color: var(--accent); }
+  .tab.active { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+
+  /* 排序 */
+  .sortbar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+    font-size: 13px; color: var(--muted); margin-bottom: 8px; }
+  .sort-btn { border: 1px solid var(--border); background: #f6f8fa; color: var(--text);
+    padding: 4px 12px; border-radius: 6px; cursor: pointer; font-size: 12px; }
+  .sort-btn.active { background: var(--green); border-color: var(--green); color: #fff; font-weight: 600; }
+  .sort-btn .arrow { font-size: 11px; }
+
+  .stats { display: flex; gap: 14px; flex-wrap: wrap; margin: 10px 0 14px; }
+  .stat { flex: 1; min-width: 130px; background: #f6f8fa; border: 1px solid var(--border);
+    border-radius: 10px; padding: 12px 14px; }
+  .stat .num { font-size: 22px; font-weight: 700; }
+  .stat .lbl { font-size: 12px; color: var(--muted); }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th, td { padding: 8px 10px; border-bottom: 1px solid #eaeef2; text-align: left; }
+  th { color: var(--muted); font-weight: 600; font-size: 12px; background: #f6f8fa; position: sticky; top: 0; }
+  td.rank { font-weight: 700; color: var(--muted); width: 42px; }
+  td.amount { font-weight: 700; white-space: nowrap; }
+  .medal { font-size: 15px; }
+  .anon { color: var(--muted); font-style: italic; }
+  .note { font-size: 12px; color: var(--muted); }
+  .note a { color: var(--accent); }
+  .empty { color: var(--muted); text-align: center; padding: 18px 0; font-size: 13px; }
+  footer { font-size: 12px; color: var(--muted); text-align: center; margin-top: 26px; }
+  .date-cell { color: var(--muted); font-size: 12px; white-space: nowrap; }
+  .table-wrap { max-height: 460px; overflow: auto; border-radius: 8px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>☕ 支持作者</h1>
+  <div class="sub">专利费用批量查询（CNIPA） · 个人开发、免费、零数据收集的浏览器扩展</div>
+
+  <div class="card">
+    <h2>方式一：扫码赞助</h2>
+    <div class="qr-row">
+      <div class="qr-box">
+        <img alt="微信赞赏码" src="wechat-qr.png"
+             onerror="this.closest('.qr-box').style.display='none';">
+        <div class="cap">微信赞赏码</div>
+      </div>
+      <div class="qr-box">
+        <img alt="支付宝收款码" src="alipay-qr.png"
+             onerror="this.closest('.qr-box').style.display='none';">
+        <div class="cap">支付宝收款码</div>
+      </div>
+      <div class="methods">
+        <p>扫码金额随意，感谢支持！</p>
+        <p class="note">赞助完全自愿，不影响扩展任何功能的使用。</p>
+        <p>赞助后如需记录在下方「赞助墙」，请点击下面的按钮提交（<b>可自愿留微信昵称/名字，也可匿名</b>）。</p>
+        <p class="note">匿名即不填写昵称，公开列表显示为「匿名支持者」。</p>
+        <a class="btn primary" id="record-btn" href="https://github.com/lihongzhao999/PatentFee/issues/new?labels=sponsor&title=%5B%E8%B5%9E%E5%8A%A9%5D%20%E6%96%B0%E8%B5%9E%E5%8A%A9&body=%E8%AF%B7%E5%A1%AB%E5%86%99%E4%BB%A5%E4%B8%8B%E4%BF%A1%E6%81%AF%EF%BC%88%E5%8F%AF%E4%BB%BB%E9%80%89%EF%BC%89%3A%0A%0A-%20%E6%98%B5%E7%A7%B0%EF%BC%88%E7%95%99%E7%A9%BA%E5%88%99%E6%98%BE%E7%A4%BA%E4%B8%BA%E5%8C%BF%E5%90%8D%EF%BC%89%3A%20%0A-%20%E9%87%91%E9%A2%9D%EF%BC%88%E5%85%83%EF%BC%89%3A%20%0A-%20%E7%95%99%E8%A8%80%EF%BC%88%E5%8F%AF%E9%80%89%EF%BC%89%3A%20"
+           target="_blank" rel="noopener">提交赞助记录（可留名或匿名）</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>方式二：GitHub Sponsors / 转账</h2>
+    <div class="methods">
+      <p>GitHub 赞助（如已开通）：<a href="https://github.com/sponsors/lihongzhao999" target="_blank" rel="noopener">github.com/sponsors/lihongzhao999</a></p>
+      <p>或直接通过上方二维码赞助。</p>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>历史赞助墙</h2>
+
+    <div class="tabs" id="tabs">
+      <button class="tab active" data-range="all">总榜（全部）</button>
+      <button class="tab" data-range="1">近 1 天</button>
+      <button class="tab" data-range="7">近 7 天</button>
+      <button class="tab" data-range="30">近 30 天</button>
+      <button class="tab" data-range="365">近 1 年</button>
+    </div>
+
+    <div class="sortbar" id="sortbar">
+      <span>排序：</span>
+      <button class="sort-btn active" data-sort="time">按时间 <span class="arrow">↓</span></button>
+      <button class="sort-btn" data-sort="amount">按金额 <span class="arrow">↓</span></button>
+      <button class="sort-btn" data-sort="composite">综合 <span class="arrow">↓</span></button>
+      <span style="margin-left:auto;font-size:12px;color:#8b949e;">综合 = 金额权重 + 近期权重</span>
+    </div>
+
+    <div class="stats" id="stats">
+      <div class="stat"><div class="num" id="stat-count">—</div><div class="lbl">赞助人次</div></div>
+      <div class="stat"><div class="num" id="stat-total">—</div><div class="lbl">累计金额（元）</div></div>
+      <div class="stat"><div class="num" id="stat-avg">—</div><div class="lbl">笔均（元）</div></div>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>赞助人</th>
+            <th>金额</th>
+            <th>留言</th>
+            <th>赞助日期</th>
+          </tr>
+        </thead>
+        <tbody id="list">
+          <tr><td colspan="5" class="empty">加载中…</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p class="note" style="margin-top:10px;">赞助墙数据来自 GitHub Issues（标签 <code>sponsor</code>），每 60 秒自动刷新。
+      由作者手工确认后计入。</p>
+  </div>
+
+  <footer>
+    © 2026 李鸿钊 · 本扩展为个人开发的第三方辅助工具，非国家知识产权局官方产品。
+  </footer>
+</div>
+
+<script>
+(function () {
+  "use strict";
+  var OWNER = "lihongzhao999";
+  var REPO = "PatentFee";
+  var API = "https://api.github.com/repos/" + OWNER + "/" + REPO + "/issues?state=all&labels=sponsor&per_page=100";
+
+  var ALL = [];
+  var range = "all";      // all | 1 | 7 | 30 | 365
+  var sortBy = "time";    // time | amount | composite
+  var sortDir = -1;       // -1 降序, 1 升序
+
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c];
+    });
+  }
+
+  function parseSponsor(issue) {
+    // 约定 body 格式：
+    //   昵称（留空则显示为匿名）: xxx
+    //   金额（元）: 20
+    //   留言（可选）: xxx
+    var text = issue.body || "";
+    function field(label) {
+      var lines = text.split(/\r?\n/);
+      for (var i = 0; i < lines.length; i++) {
+        if (lines[i].indexOf(label) >= 0) {
+          var m = lines[i].match(/[:：]\s*(.+)\s*$/);
+          if (m) return m[1].trim();
+        }
+      }
+      return "";
+    }
+    var name = field("昵称") || "";
+    var amount = parseFloat(field("金额").replace(/[^0-9.]/g, "")) || 0;
+    var note = field("留言") || "";
+    var created = issue.created_at || "";
+    return {
+      name: name.trim() === "" ? "匿名支持者" : name.trim(),
+      anon: name.trim() === "",
+      amount: amount,
+      note: note,
+      date: created,
+      dateYMD: created.slice(0, 10)   // 只取日期，去掉时分秒
+    };
+  }
+
+  function inRange(rec, days) {
+    if (days == null) return true;
+    var t = new Date(rec.date).getTime();
+    if (isNaN(t)) return false;
+    return Date.now() - t <= days * 86400 * 1000;
+  }
+
+  function score(rec, maxAmount) {
+    var amt = rec.amount || 0;
+    var amtScore = maxAmount > 0 ? (amt / maxAmount) * 70 : 0;
+    var t = new Date(rec.date).getTime();
+    var age = Math.max(0, (Date.now() - t) / (365 * 86400 * 1000));
+    var recency = Math.max(0, 1 - age) * 30;
+    return amtScore + recency;
+  }
+
+  function render() {
+    var box = document.getElementById("list");
+    var days = range === "all" ? null : parseInt(range, 10);
+    var list = ALL.filter(function (r) { return inRange(r, days); });
+
+    if (!list.length) {
+      box.innerHTML = '<tr><td colspan="5" class="empty">该时间范围内暂无赞助记录</td></tr>';
+      document.getElementById("stat-count").textContent = "0";
+      document.getElementById("stat-total").textContent = "¥0";
+      document.getElementById("stat-avg").textContent = "¥0";
+      return;
+    }
+
+    var total = list.reduce(function (s, r) { return s + (r.amount || 0); }, 0);
+    var cnt = list.length;
+    document.getElementById("stat-count").textContent = cnt;
+    document.getElementById("stat-total").textContent = "¥" + total;
+    document.getElementById("stat-avg").textContent = "¥" + (cnt ? (total / cnt).toFixed(0) : 0);
+
+    var maxAmount = Math.max.apply(null, list.map(function (r) { return r.amount || 0; }));
+    list.sort(function (a, b) {
+      if (sortBy === "time") return sortDir * (new Date(a.date) - new Date(b.date));
+      if (sortBy === "amount") return sortDir * ((a.amount || 0) - (b.amount || 0));
+      return sortDir * (score(a, maxAmount) - score(b, maxAmount));
+    });
+
+    var medals = ["🥇", "🥈", "🥉"];
+    var html = "";
+    list.forEach(function (r, i) {
+      var name = r.anon
+        ? '<span class="anon">匿名支持者</span>'
+        : esc(r.name);
+      html += "<tr>" +
+        '<td class="rank">' + (i < 3 ? '<span class="medal">' + medals[i] + "</span>" : (i + 1)) + "</td>" +
+        "<td>" + name + "</td>" +
+        '<td class="amount">¥' + (r.amount || 0) + "</td>" +
+        "<td>" + esc(r.note) + "</td>" +
+        '<td class="date-cell">' + esc(r.dateYMD) + "</td>" +
+        "</tr>";
+    });
+    box.innerHTML = html;
+  }
+
+  function load() {
+    fetch(API, { headers: { "Accept": "application/vnd.github+json" } })
+      .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+      .then(function (issues) {
+        ALL = (issues || []).map(parseSponsor).filter(function (s) { return s.amount > 0 || s.name; });
+        render();
+      })
+      .catch(function () {
+        document.getElementById("list").innerHTML =
+          '<tr><td colspan="5" class="empty">赞助墙加载失败（可稍后刷新，或直接点击上方按钮查看 GitHub Issues）</td></tr>';
+      });
+  }
+
+  // 范围 tab
+  Array.prototype.forEach.call(document.querySelectorAll("#tabs .tab"), function (t) {
+    t.onclick = function () {
+      Array.prototype.forEach.call(document.querySelectorAll("#tabs .tab"), function (x) {
+        x.classList.remove("active");
+      });
+      t.classList.add("active");
+      range = t.getAttribute("data-range");
+      render();
+    };
+  });
+
+  // 排序按钮
+  Array.prototype.forEach.call(document.querySelectorAll("#sortbar .sort-btn"), function (b) {
+    b.onclick = function () {
+      var s = b.getAttribute("data-sort");
+      if (sortBy === s) {
+        sortDir = -sortDir;
+      } else {
+        sortBy = s;
+        sortDir = -1;
+      }
+      Array.prototype.forEach.call(document.querySelectorAll("#sortbar .sort-btn"), function (x) {
+        x.classList.remove("active");
+        x.querySelector(".arrow").textContent = "";
+      });
+      b.classList.add("active");
+      b.querySelector(".arrow").textContent = sortDir < 0 ? "↓" : "↑";
+      render();
+    };
+  });
+
+  load();
+  setInterval(load, 60000);
+})();
+</script>
+</body>
+</html>
